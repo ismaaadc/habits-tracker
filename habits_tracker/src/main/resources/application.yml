@@ -1,0 +1,12 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: habits_tracker
+  datasource:
+    url: jdbc:postgresql://${HABIT_TRACKER_DB_HOST}:${HABIT_TRACKER_DB_PORT}/${HABIT_TRACKER_DB_NAME}
+    username: ${HABIT_TRACKER_DB_USER}
+    password: ${HABIT_TRACKER_DB_PASS}
+  jpa:
+    hibernate:
+      ddl-auto: ${HABIT_TRACKER_DB_DDL}
