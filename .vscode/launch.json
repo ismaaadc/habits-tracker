@@ -1,0 +1,30 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Current File",
+            "request": "launch",
+            "mainClass": "${file}"
+        },
+        {
+            "type": "java",
+            "name": "HabitsTrackerApplication",
+            "request": "launch",
+            "mainClass": "com.ismaaadc.habits_tracker.HabitsTrackerApplication",
+            "projectName": "com.ismaaadc-habits_tracker",
+            "env": {
+                "HABIT_TRACKER_PORT": 8080,
+                "HABIT_TRACKER_DB_HOST": "localhost",
+                "HABIT_TRACKER_DB_PORT": 5432,
+                "HABIT_TRACKER_DB_NAME": "habitos",
+                "HABIT_TRACKER_DB_USER": "habitos",
+                "HABIT_TRACKER_DB_PASS": "habitos",
+                "HABIT_TRACKER_DB_DDL": "validate"
+            }
+        }
+    ]
+}
