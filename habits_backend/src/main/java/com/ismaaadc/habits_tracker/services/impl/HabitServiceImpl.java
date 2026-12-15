@@ -22,9 +22,11 @@ import com.ismaaadc.habits_tracker.repository.HabitRepository;
 import com.ismaaadc.habits_tracker.services.HabitService;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 @Transactional(readOnly = true)
 public class HabitServiceImpl implements HabitService{
 
@@ -33,19 +35,24 @@ public class HabitServiceImpl implements HabitService{
 
     @Override
     public List<HabitResponse> findAll() {
+        
         List<Habit> habits = habitRepository.findAll().stream()
                 .sorted((a, b) -> a.getCreatedAt().compareTo(b.getCreatedAt()))
                 .toList();
+
         if (habits.isEmpty()) {
+            log.debug("[findAll] Empty list of habits");
             return List.of();
         }
+
+        log.debug("[findAll] Already {} records found", habits.size());
 
         List<UUID> ids = habits.stream().map(Habit::getId).toList();
         Map<UUID, List<LocalDate>> daysByHabit = completionRepository.findByHabitIds(ids).stream()
                 .collect(Collectors.groupingBy(
                         Completion::getHabitId,
                         Collectors.mapping(Completion::getDay, Collectors.toList())));
-
+        
         return habits.stream()
                 .map(h -> HabitResponse.from(h, daysByHabit.getOrDefault(h.getId(), List.of())))
                 .toList();
@@ -56,6 +63,8 @@ public class HabitServiceImpl implements HabitService{
 
         Habit habit = habitRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Hábito no encontrado"));
+
+        log.debug("[findById] Habit returned!");
 
         Map<UUID, List<LocalDate>> daysByHabit = completionRepository.findByHabitId(id).stream()
                 .collect(Collectors.groupingBy(
@@ -72,8 +81,10 @@ public class HabitServiceImpl implements HabitService{
         String description = blankToNull(request.description());
 
         if (id == null) {
+            log.debug("[save] Creating new habit!");
             Habit created = new Habit(name, description, request.icon(), request.color());
             Habit saved = habitRepository.save(created);
+            log.debug("[save] Habit created!");
             return HabitResponse.from(saved, List.of());
         }
 
@@ -83,7 +94,7 @@ public class HabitServiceImpl implements HabitService{
             searched.setDescription(description);
             searched.setIcon(request.icon());
             searched.setColor(request.color());
-            
+        log.debug("[save] Habit modified!");    
         List<LocalDate> days = completionRepository.findByHabitIds(List.of(id)).stream()
             .map(Completion::getDay)
             .toList();
@@ -97,6 +108,7 @@ public class HabitServiceImpl implements HabitService{
         Habit habit = habitRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Hábito no encontrado"));
         habitRepository.delete(habit);
+        log.debug("[delete] Habit deleted!");
     }
 
     @Override
@@ -107,6 +119,7 @@ public class HabitServiceImpl implements HabitService{
 
         CompletionId id = new CompletionId(habitId, day);
         if (!completionRepository.existsById(id)) {
+            log.debug("[markDay] Habit marked day!");
             completionRepository.save(new Completion(habit, day));
         }
     }
@@ -115,6 +128,7 @@ public class HabitServiceImpl implements HabitService{
     @Transactional
     public void unmarkDay(UUID habitId, LocalDate day) {
         completionRepository.deleteById(new CompletionId(habitId, day));
+         log.debug("[markDay] Habit unmarked day!");
     }
 
     private static String blankToNull(String value) {
