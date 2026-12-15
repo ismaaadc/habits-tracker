@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ismaaadc.habits_tracker.models.dto.HabitRequest;
 import com.ismaaadc.habits_tracker.models.dto.HabitResponse;
+import com.ismaaadc.habits_tracker.models.dto.ResponseDto;
 import com.ismaaadc.habits_tracker.services.HabitService;
 
 import jakarta.validation.Valid;
@@ -32,19 +34,19 @@ public class HabitController {
     private final HabitService habitService;
 
     @GetMapping
-    public List<HabitResponse> findAll() {
-        return habitService.findAll();
+    public ResponseEntity<ResponseDto<List<HabitResponse> >>findAll() {
+        return ResponseEntity.ok(ResponseDto.success(habitService.findAll()));
     }
 
     @PostMapping()
-    public HabitResponse save(@Valid @RequestBody HabitRequest request) {
-        return habitService.save(null, request);
+    public ResponseEntity<ResponseDto<HabitResponse>> save(@Valid @RequestBody HabitRequest request) {
+        return ResponseEntity.ok(ResponseDto.success(habitService.save(null, request)));
     }
     
 
     @PutMapping("/{id}")
-    public HabitResponse update(@PathVariable UUID id, @Valid @RequestBody HabitRequest request) {
-        return habitService.save(id, request);
+    public ResponseEntity<ResponseDto<HabitResponse>> update(@PathVariable UUID id, @Valid @RequestBody HabitRequest request) {
+        return ResponseEntity.ok(ResponseDto.success(habitService.save(id, request)));
     }
 
     @DeleteMapping("/{id}")
