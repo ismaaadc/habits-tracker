@@ -1,0 +1,49 @@
+<div class="mb-3 flex items-center justify-between">
+  <span class="rounded-full border border-white/5 bg-surface px-4 py-2 text-sm">
+    Últimos {{ days().length }} días
+  </span>
+  <span class="font-mono text-xs uppercase tracking-widest text-zinc-500">{{ range() }}</span>
+</div>
+
+<div class="overflow-hidden rounded-3xl border border-white/5 bg-surface" [style.--cols]="days().length">
+  <div class="grid grid-cols-[minmax(0,1fr)_repeat(var(--cols),2.25rem)] items-end gap-1.5 border-b border-white/5 px-4 py-3">
+    <span class="font-mono text-xs uppercase tracking-widest text-zinc-500">
+      {{ habits().length }} hábitos
+    </span>
+    @for (day of days(); track day.key) {
+      <span
+        class="text-center font-mono text-xs leading-tight"
+        [class]="day.today ? 'font-bold text-white' : 'text-zinc-500'"
+      >
+        <span class="block capitalize">{{ day.weekday }}</span>
+        <span class="block text-sm">{{ day.dayNumber }}</span>
+      </span>
+    }
+  </div>
+
+  @for (habit of habits(); track habit.id) {
+    <div
+      class="grid grid-cols-[minmax(0,1fr)_repeat(var(--cols),2.25rem)] items-center gap-1.5 border-b border-white/5 px-4 py-3 last:border-b-0"
+      [style.--habit]="habit.color"
+    >
+      <button type="button" (click)="edit.emit(habit)" class="flex min-w-0 items-center gap-3 text-left">
+        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--habit)_20%,transparent)] text-xl">
+          {{ habit.icon }}
+        </span>
+        <span class="truncate font-medium">{{ habit.name }}</span>
+      </button>
+
+      @for (day of days(); track day.key) {
+        <button
+          type="button"
+          [attr.aria-label]="habit.name + ' ' + day.key"
+          (click)="toggle.emit({ habit, day: day.key })"
+          class="aspect-square rounded-xl transition active:scale-90"
+          [class]="habit.completions.includes(day.key)
+            ? 'bg-(--habit)'
+            : 'bg-[color-mix(in_srgb,var(--habit)_14%,transparent)]'"
+        ></button>
+      }
+    </div>
+  }
+</div>
