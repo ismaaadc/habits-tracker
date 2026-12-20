@@ -1,0 +1,56 @@
+<article
+  class="rounded-3xl border border-white/5 bg-[color-mix(in_srgb,var(--habit)_8%,var(--color-surface))] p-4"
+  [style.--habit]="habit().color"
+>
+  <div class="flex items-center gap-3">
+    <button
+      type="button"
+      (click)="edit.emit()"
+      class="flex min-w-0 flex-1 items-center gap-3 text-left"
+    >
+      <span
+        class="grid size-12 shrink-0 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--habit)_20%,transparent)] text-2xl"
+      >
+        {{ habit().icon }}
+      </span>
+      <span class="min-w-0">
+        <span class="block truncate font-semibold">{{ habit().name }}</span>
+        @if (habit().description) {
+          <span class="block truncate text-sm text-zinc-400">{{ habit().description }}</span>
+        }
+      </span>
+    </button>
+
+    <button
+      type="button"
+      (click)="toggle.emit(today)"
+      [attr.aria-pressed]="doneToday()"
+      aria-label="Marcar hoy"
+      class="grid size-12 shrink-0 place-items-center rounded-2xl transition active:scale-95"
+      [class]="doneToday() ? 'bg-(--habit) text-zinc-950' : 'bg-white/5 text-zinc-500'"
+    >
+      <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor"
+           stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+    </button>
+  </div>
+
+  <div
+    class="mt-4 grid grid-flow-col grid-rows-7 gap-[3px]"
+    [style.grid-template-columns]="'repeat(' + weeks() + ', minmax(0, 1fr))'"
+  >
+    @for (cell of cells(); track cell.key) {
+      <button
+        type="button"
+        [attr.aria-label]="cell.key"
+        (click)="toggle.emit(cell.key)"
+        class="aspect-square rounded-[3px]"
+        [class.invisible]="cell.future"
+        [class]="done().has(cell.key)
+          ? 'bg-(--habit)'
+          : 'bg-[color-mix(in_srgb,var(--habit)_14%,transparent)]'"
+      ></button>
+    }
+  </div>
+</article>
