@@ -9,6 +9,8 @@ import { Habit } from '../../models/habit';
   styleUrl: './habit-mini.css',
 })
 export class HabitMini {
+  protected readonly weekdays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  
   readonly habit = input.required<Habit>();
 
   readonly toggle = output<string>();
