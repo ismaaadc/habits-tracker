@@ -19,4 +19,5 @@ export class HabitCard {
   protected readonly done = computed(() => new Set(this.habit().completions));
   protected readonly cells = computed(() => buildGrid(this.weeks()));
   protected readonly doneToday = computed(() => this.done().has(this.today));
+  protected readonly weekdays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 }

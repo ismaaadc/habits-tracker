@@ -36,21 +36,30 @@
     </button>
   </div>
 
-  <div
-    class="mt-4 grid grid-flow-col grid-rows-7 gap-[3px]"
-    [style.grid-template-columns]="'repeat(' + weeks() + ', minmax(0, 1fr))'"
-  >
-    @for (cell of cells(); track cell.key) {
-      <button
-        type="button"
-        [attr.aria-label]="cell.key"
-        (click)="toggle.emit(cell.key)"
-        class="aspect-square rounded-[3px]"
-        [class.invisible]="cell.future"
-        [class]="done().has(cell.key)
-          ? 'bg-(--habit)'
-          : 'bg-[color-mix(in_srgb,var(--habit)_14%,transparent)]'"
-      ></button>
-    }
-  </div>
+<div
+  class="mt-4 grid grid-flow-col grid-rows-7 gap-[3px]"
+  [style.grid-template-columns]="'auto repeat(' + weeks() + ', minmax(0, 1fr))'"
+>
+  @for (w of weekdays; track $index) {
+    <span
+      class="col-start-1 flex items-center pr-1.5 font-mono text-[10px] text-zinc-500"
+      [style.grid-row]="$index + 1"
+    >{{ w }}</span>
+  }
+
+  @for (cell of cells(); track cell.key) {
+    <button
+      type="button"
+      [attr.aria-label]="cell.key"
+      (click)="toggle.emit(cell.key)"
+      class="aspect-square rounded-[3px]"
+      [class.invisible]="cell.future"
+      [class.ring-1]="cell.key === today"
+      [class.ring-white]="cell.key === today"
+      [class]="done().has(cell.key)
+        ? 'bg-(--habit) text-zinc-950/80'
+        : 'bg-[color-mix(in_srgb,var(--habit)_14%,transparent)] text-white/20'"
+    >{{ cell.day === 1 || cell.key === today || done().has(cell.key) ? cell.day : '' }}</button>
+  }
+</div>
 </article>
