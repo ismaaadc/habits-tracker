@@ -3,6 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Habit, HabitRequest } from '../models/habit';
 import {Response} from '../models/response';
 import { tap } from 'rxjs';
+import { toKey } from '../utils/dates';
 
 @Injectable({
   providedIn: 'root',
@@ -12,10 +13,16 @@ export class HabitService {
   private readonly url = '/api/habits';
 
   private readonly _habits = signal<Habit[]>([]);
+  private readonly _loaded = signal(false);
+
   readonly habits = this._habits.asReadonly();
+  readonly loaded = this._loaded.asReadonly();
 
   load(): void {
-    this.http.get<Response<Habit[]>>(this.url).subscribe((list) => this._habits.set(list.data));
+    this.http.get<Response<Habit[]>>(this.url).subscribe((list) => { 
+      this._habits.set(list.data);
+      this._loaded.set(true);
+    });
   }
   create(request: HabitRequest) {
     return this.http
@@ -41,6 +48,7 @@ export class HabitService {
 
   // Actualización optimista: la interfaz cambia al instante y, si el servidor falla, se revierte.
   toggleDay(habit: Habit, day: string): void {
+    if (day > toKey(new Date())) return;
     const done = habit.completions.includes(day);
     const next = done
       ? habit.completions.filter((d) => d !== day)
