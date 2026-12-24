@@ -1,0 +1,15 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Containerfile
+    env_file: .env
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Containerfile
+    depends_on:
+      - backend
