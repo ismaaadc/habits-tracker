@@ -1,0 +1,56 @@
+<main class="mx-auto max-w-xl px-4 pb-28 pt-6">
+    <header class="mb-4 flex justify-end gap-2">
+    <a
+        routerLink="/stats"
+        aria-label="Estadísticas"
+        class="grid size-11 place-items-center rounded-full bg-white/5 text-zinc-300"
+    >
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor"
+            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 20V11M12 20V4M19 20v-6" />
+        </svg>
+    </a>
+    <button
+        type="button"
+        aria-label="Añadir hábito"
+        (click)="openNew()"
+        class="grid size-11 place-items-center rounded-full bg-brand text-2xl text-white"
+    >+</button>
+    </header>
+
+  @if (habits().length === 0) {
+    <p class="py-16 text-center text-zinc-500">Aún no tienes hábitos.</p>
+  } @else {
+    @switch (view()) {
+      @case ('cards') {
+        <div class="flex flex-col gap-3">
+          @for (habit of habits(); track habit.id) {
+            <app-habit-card [habit]="habit" (toggle)="toggle(habit, $event)" (edit)="open(habit)" />
+          }
+        </div>
+      }
+      @case ('list') {
+        <app-habit-table [habits]="habits()" (toggle)="toggle($event.habit, $event.day)" (edit)="open($event)" />
+      }
+      @case ('compact') {
+        <div class="grid grid-cols-3 gap-2.5">
+          @for (habit of habits(); track habit.id) {
+            <app-habit-mini [habit]="habit" (toggle)="toggle(habit, $event)" (edit)="open(habit)" />
+          }
+        </div>
+      }
+    }
+  }
+</main>
+
+<app-view-switcher [(value)]="view" />
+@if (dialog(); as d) {
+  <app-habit-dialog
+    [habit]="d.habit"
+    [busy]="saving()"
+    [error]="dialogError()"
+    (saved)="save($event)"
+    (removed)="remove()"
+    (dismissed)="closeDialog()"
+  />
+}

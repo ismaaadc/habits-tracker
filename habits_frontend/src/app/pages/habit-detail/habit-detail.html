@@ -1,0 +1,148 @@
+<main class="mx-auto max-w-xl px-4 pb-16 pt-6">
+  @if (habit(); as h) {
+    <div [style.--habit]="h.color">
+      <header class="mb-5 flex items-center justify-between">
+        <a
+          routerLink="/"
+          aria-label="Volver"
+          class="grid size-10 place-items-center rounded-full bg-white/5 text-zinc-300"
+        >
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </a>
+        <button
+          type="button"
+          aria-label="Editar hábito"
+          (click)="openEdit()"
+          class="grid size-10 place-items-center rounded-full bg-white/5 text-zinc-300"
+        >
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4z" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="mb-6 flex items-center gap-4">
+        <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--habit)_20%,transparent)] text-3xl">
+          {{ h.icon }}
+        </span>
+        <div class="min-w-0">
+          <h1 class="truncate text-xl font-bold">{{ h.name }}</h1>
+          @if (h.description) {
+            <p class="truncate text-sm text-zinc-400">{{ h.description }}</p>
+          }
+        </div>
+      </div>
+
+      <section class="mb-3 rounded-3xl border border-white/5 bg-surface p-4">
+        <div class="mb-1.5 grid grid-cols-[1.25rem_repeat(53,minmax(0,1fr))] gap-[2px]">
+            @for (l of yearLabels; track l.col) {
+            <span
+                class="whitespace-nowrap font-mono text-[9px] capitalize leading-none text-zinc-500"
+                [style.grid-column]="l.col + 2"
+            >{{ l.text }}</span>
+            }
+        </div>
+
+        <div
+            class="grid grid-flow-col grid-rows-7 grid-cols-[1.25rem_repeat(53,minmax(0,1fr))] gap-[2px]"
+            role="img"
+            [attr.aria-label]="total() + ' días completados en el último año'"
+        >
+            @for (w of yearWeekdays; track $index) {
+            <span
+                class="col-start-1 flex h-0 items-center self-center overflow-visible font-mono text-[8px] leading-none text-zinc-500"
+                [style.grid-row]="$index + 1"
+            >{{ w }}</span>
+            }
+
+            @for (cell of year; track cell.key) {
+            <span
+                class="aspect-square rounded-[2px]"
+                [attr.title]="cell.key"
+                [class.invisible]="cell.future"
+                [class]="done().has(cell.key)
+                ? 'bg-(--habit)'
+                : 'bg-[color-mix(in_srgb,var(--habit)_14%,transparent)]'"
+            ></span>
+            }
+        </div>
+    </section>
+
+    <div class="mb-4 flex flex-wrap gap-2 font-mono text-sm">
+        <span class="rounded-full bg-[color-mix(in_srgb,var(--habit)_15%,transparent)] px-3 py-1.5">
+            🔥 {{ streak() }} {{ streak() === 1 ? 'día' : 'días' }}
+        </span>
+        <span class="rounded-full bg-white/5 px-3 py-1.5">🏆 Mejor: {{ best() }}</span>
+        <span class="rounded-full bg-white/5 px-3 py-1.5">✔ Total: {{ total() }}</span>
+    </div>
+
+      <section class="rounded-3xl border border-white/5 bg-surface p-4">
+        <div class="mb-3 grid grid-cols-7 text-center font-mono text-xs uppercase text-zinc-500">
+          @for (w of weekdays; track $index) {
+            <span>{{ w }}</span>
+          }
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5">
+          @for (d of days(); track d.key) {
+            <button
+              type="button"
+              [disabled]="!d.inMonth || d.future"
+              [attr.aria-label]="d.key"
+              (click)="toggle(d.key)"
+              class="relative grid aspect-square place-items-center rounded-2xl text-sm transition"
+              [class]="cellClass(d)"
+            >
+              {{ d.day }}
+              @if (d.inMonth && done().has(d.key)) {
+                <span class="absolute bottom-1.5 size-1 rounded-full bg-(--habit)"></span>
+              }
+            </button>
+          }
+        </div>
+
+        <div class="mt-4 flex items-center justify-between">
+          <div>
+            <span class="rounded-xl bg-white/5 px-3 py-2 font-mono text-sm capitalize">
+              {{ monthLabel() }}
+            </span>
+            <span class="ml-2 text-xs text-zinc-500">{{ monthCount() }} completados</span>
+          </div>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              aria-label="Mes anterior"
+              (click)="offset.set(offset() - 1)"
+              class="grid size-10 place-items-center rounded-xl bg-white/5"
+            >‹</button>
+            <button
+              type="button"
+              aria-label="Mes siguiente"
+              [disabled]="offset() >= 0"
+              (click)="offset.set(offset() + 1)"
+              class="grid size-10 place-items-center rounded-xl bg-white/5 disabled:opacity-30"
+            >›</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    @if (editing()) {
+      <app-habit-dialog
+        [habit]="h"
+        [busy]="saving()"
+        [error]="dialogError()"
+        (saved)="save($event)"
+        (removed)="remove()"
+        (dismissed)="editing.set(false)"
+      />
+    }
+  } @else if (loaded()) {
+    <p class="py-16 text-center text-zinc-500">No se encontró el hábito.</p>
+    <a routerLink="/" class="block text-center text-brand">Volver</a>
+  }
+</main>

@@ -1,0 +1,7 @@
+services:
+  backend:
+    restart: unless-stopped
+  frontend:
+    restart: unless-stopped
+    ports:
+      - "${HABIT_TRACKER_APP_BIND:-0.0.0.0}:${HABIT_TRACKER_APP_PORT:-8080}:80"

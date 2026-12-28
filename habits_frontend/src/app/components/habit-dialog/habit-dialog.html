@@ -1,0 +1,104 @@
+<div
+  class="fixed inset-0 z-20 flex items-end justify-center bg-black/60 sm:items-center"
+  (click)="dismissed.emit()"
+>
+  <form
+    role="dialog"
+    aria-modal="true"
+    class="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-white/10 bg-surface p-5 sm:rounded-3xl"
+    [style.--habit]="color()"
+    (click)="$event.stopPropagation()"
+    (submit)="$event.preventDefault(); submit()"
+  >
+    <div class="mb-4 flex items-center justify-between">
+      <button
+        type="button"
+        aria-label="Cerrar"
+        (click)="dismissed.emit()"
+        class="grid size-9 place-items-center rounded-full bg-white/5 text-zinc-300"
+      >✕</button>
+      <h2 class="font-semibold">{{ isEdit() ? 'Editar hábito' : 'Nuevo hábito' }}</h2>
+      <span class="size-9"></span>
+    </div>
+
+    <div class="mb-4 grid place-items-center">
+      <span class="grid size-20 place-items-center rounded-full bg-[color-mix(in_srgb,var(--habit)_25%,transparent)] text-4xl">
+        {{ icon() }}
+      </span>
+    </div>
+
+    <div class="mb-5 grid grid-cols-8 gap-2">
+      @for (i of icons; track i) {
+        <button
+          type="button"
+          [attr.aria-label]="i"
+          (click)="icon.set(i)"
+          class="grid aspect-square place-items-center rounded-xl text-xl transition"
+          [class]="icon() === i ? 'bg-white/15 ring-2 ring-(--habit)' : 'bg-white/5'"
+        >{{ i }}</button>
+      }
+    </div>
+
+    <label class="mb-1 block text-xs font-medium uppercase tracking-wider text-zinc-500" for="habit-name">
+      Nombre
+    </label>
+    <input
+      id="habit-name"
+      type="text"
+      maxlength="40"
+      autocomplete="off"
+      [value]="name()"
+      (input)="name.set($any($event.target).value)"
+      class="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 outline-none focus:border-(--habit)"
+    />
+
+    <label class="mb-1 block text-xs font-medium uppercase tracking-wider text-zinc-500" for="habit-desc">
+      Descripción
+    </label>
+    <input
+      id="habit-desc"
+      type="text"
+      maxlength="80"
+      autocomplete="off"
+      [value]="description()"
+      (input)="description.set($any($event.target).value)"
+      class="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 outline-none focus:border-(--habit)"
+    />
+
+    <span class="mb-2 block text-xs font-medium uppercase tracking-wider text-zinc-500">Color</span>
+    <div class="mb-6 flex flex-wrap gap-2.5">
+      @for (c of colors; track c) {
+        <button
+          type="button"
+          [attr.aria-label]="c"
+          (click)="color.set(c)"
+          class="size-10 rounded-xl transition"
+          [style.background-color]="c"
+          [class]="color() === c ? 'ring-2 ring-white ring-offset-2 ring-offset-zinc-900' : ''"
+        ></button>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="mb-3 text-sm text-red-400">{{ error() }}</p>
+    }
+
+    <button
+      type="submit"
+      [disabled]="!canSave()"
+      class="w-full rounded-2xl bg-(--habit) py-3.5 font-semibold text-white transition disabled:opacity-40"
+    >
+      {{ busy() ? 'Guardando…' : 'Guardar' }}
+    </button>
+
+    @if (isEdit()) {
+      <button
+        type="button"
+        (click)="askDelete()"
+        class="mt-2 w-full rounded-2xl py-3 text-sm text-red-400"
+      >
+        {{ confirmingDelete() ? '¿Seguro? Pulsa otra vez para eliminar' : 'Eliminar hábito' }}
+      </button>
+    }
+  </form>
+</div>
